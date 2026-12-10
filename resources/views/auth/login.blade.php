@@ -45,6 +45,12 @@
             </div>
             <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Sign In</button>
         </form>
+
+        <div class="relative my-5">
+            <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-slate-200"></div></div>
+            <div class="relative flex justify-center"><span class="bg-white px-3 text-xs text-slate-400">NEW TO JEWELERP?</span></div>
+        </div>
+        <a href="{{ route('signup') }}" class="block w-full text-center border border-amber-500 text-amber-700 hover:bg-amber-50 font-semibold py-2.5 rounded-lg text-sm transition">Create an account</a>
     </div>
 </div>
 </body>
