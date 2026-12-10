@@ -11,6 +11,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([
+        \App\Console\Commands\MigrateWithLock::class,
+    ])
     ->withMiddleware(function (Middleware $middleware): void {
         // Vercel terminates TLS at its edge proxy. Trust forwarded headers so
         // Laravel generates HTTPS form actions and Vite asset URLs.

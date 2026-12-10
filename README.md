@@ -68,7 +68,7 @@
 ## 🛠️ Technology Stack
 
 - **Backend**: Laravel 13, PHP 8.4
-- **Database**: MySQL 8.x / MariaDB
+- **Database**: MySQL 8.x / MariaDB or PostgreSQL 15+ (including Supabase)
 - **Frontend**: Blade, Tailwind CSS v4, Alpine.js, Chart.js
 - **Build Tool**: Vite 8
 
@@ -77,7 +77,7 @@
 ## 🚀 Quick Setup & Installation
 
 ### Prerequisites
-- PHP 8.2 or higher
+- PHP 8.4 or higher
 - Composer 2.x
 - Node.js 18+ & npm
 - XAMPP / MySQL Server
@@ -135,6 +135,14 @@ All demo accounts use the default password: `password`
 | **Cashier** | `cashier@jewelerp.in` | `password` | POS, Checkout, Scheme Installments & Repair Receipts |
 | **Salesperson** | `ananya@jewelerp.in` | `password` | POS, Customer CRM & Custom Order Bookings |
 | **Artisan (Karigar)** | `rahim@jewelerp.in` | `password` | Workshop jobs, Manufacturing stages & Repair workbench |
+
+---
+
+## ☁️ Vercel + Supabase PostgreSQL
+
+The app is configured for Vercel's Docker-based Container Runtime, with Supabase used only as its PostgreSQL database. Vercel runs the Laravel container; it does not need a Supabase client key in browser code. `Dockerfile.vercel` selects Vercel's Container preset, the image includes `pdo_pgsql`, and the Vercel runtime uses database-backed sessions/cache plus startup migrations. Container Runtime is currently in Beta, so confirm it is enabled for your Vercel project.
+
+See **[Vercel + Supabase deployment guide](docs/deploy-supabase.md)** for environment variables, deployment steps, migrations, and runtime limits. No Supabase project is provisioned by this repository. The deployed root route is currently a public, read-only demo, not a production-ready live ERP onboarding flow.
 
 ---
 
