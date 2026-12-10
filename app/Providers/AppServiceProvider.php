@@ -26,13 +26,14 @@ class AppServiceProvider extends ServiceProvider
             $businessName = 'JewelERP';
             $tagline = 'Jewellery Suite';
 
-            if (Schema::hasTable('settings')) {
-                try {
+            // The login page must still render before database credentials are configured.
+            try {
+                if (Schema::hasTable('settings')) {
                     $businessName = Setting::get('business_name', 'JewelERP') ?: 'JewelERP';
                     $tagline = Setting::get('tagline', 'Jewellery Suite') ?: 'Jewellery Suite';
-                } catch (\Throwable) {
-                    // fallback
                 }
+            } catch (\Throwable) {
+                // Keep safe defaults while the database is unavailable or not configured.
             }
 
             $view->with('businessName', $businessName);
