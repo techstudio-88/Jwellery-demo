@@ -28,12 +28,13 @@ class AdminBranchController extends Controller
     public function staff()
     {
         $users = User::with('branch')->latest()->get();
+        $pendingUsers = User::where('role', 'pending')->where('is_active', false)->latest()->get();
         $branches = Branch::where('is_active', true)->get();
         $attendances = Attendance::with(['user', 'branch'])->whereDate('date', today())->get();
         $leaves = LeaveRequest::with('user')->latest()->take(15)->get();
         $salaries = SalaryPayment::with('user')->latest()->take(15)->get();
 
-        return view('admin.staff', compact('users', 'branches', 'attendances', 'leaves', 'salaries'));
+        return view('admin.staff', compact('users', 'pendingUsers', 'branches', 'attendances', 'leaves', 'salaries'));
     }
 
     public function storeStaff(Request $request)
@@ -65,6 +66,26 @@ class AdminBranchController extends Controller
         ]);
 
         return back()->with('success', 'Employee registered.');
+    }
+
+    public function approveSignup(User $user, Request $request)
+    {
+        abort_unless(Auth::user()->hasRole('owner'), 403);
+
+        abort_unless($user->role === 'pending' && !$user->is_active, 404);
+
+        $data = $request->validate([
+            'role' => 'required|in:manager,salesperson,cashier,artisan,accountant',
+        ]);
+
+        $user->update([
+            'role' => $data['role'],
+            'is_active' => true,
+        ]);
+
+        AuditService::log('Staff', 'approve_signup', "Approved signup for {$user->email} as {$data['role']}");
+
+        return back()->with('success', "Account for {$user->name} approved.");
     }
 
     public function destroyStaff(User $user)
