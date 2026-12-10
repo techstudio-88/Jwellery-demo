@@ -15,6 +15,35 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+
+// Minimal, non-secret database health diagnostic.
+Route::get('/health/database', function () {
+    try {
+        DB::connection()->getPdo();
+        $usersTable = Schema::hasTable('users');
+        $requiredColumns = $usersTable && Schema::hasColumns('users', [
+            'name', 'email', 'password', 'email_verified_at', 'role', 'is_active',
+        ]);
+
+        return response()->json([
+            'database_connected' => true,
+            'users_table_exists' => $usersTable,
+            'signup_schema_ready' => (bool) $requiredColumns,
+        ], $requiredColumns ? 200 : 503);
+    } catch (\\Throwable $exception) {
+        report($exception);
+
+        return response()->json([
+            'database_connected' => false,
+            'users_table_exists' => false,
+            'signup_schema_ready' => false,
+            'status' => 'database_check_failed',
+        ], 503);
+    }
+});
 
 // Auth
 Route::get('/signup', [AuthController::class, 'showSignup'])->name('signup');
