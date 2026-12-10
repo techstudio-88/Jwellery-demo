@@ -70,7 +70,7 @@ class AdminBranchController extends Controller
 
     public function approveSignup(User $user, Request $request)
     {
-        abort_unless(Auth::user()->hasRole('owner'), 403);
+        abort_unless(Auth::user()->hasRole(['owner', 'admin']), 403);
 
         abort_unless($user->role === 'pending' && !$user->is_active, 404);
 
