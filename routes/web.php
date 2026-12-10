@@ -17,6 +17,8 @@ use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
 
 // Auth
+Route::get('/signup', [AuthController::class, 'showSignup'])->name('signup');
+Route::post('/signup', [AuthController::class, 'signup'])->middleware('throttle:5,1')->name('signup.post');
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -109,6 +111,7 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
     // Modules 20, 21, 22, 23: Staff, Branches, Security/Approvals, BI Reports
     Route::get('/staff', [AdminBranchController::class, 'staff'])->name('admin.staff');
+    Route::post('/staff/{user}/approve-signup', [AdminBranchController::class, 'approveSignup'])->name('admin.staff.approve-signup');
     Route::post('/staff', [AdminBranchController::class, 'storeStaff'])->name('admin.staff.store');
     Route::delete('/staff/{user}', [AdminBranchController::class, 'destroyStaff'])->name('admin.staff.destroy');
     Route::post('/staff/attendance', [AdminBranchController::class, 'markAttendance'])->name('admin.attendance');
