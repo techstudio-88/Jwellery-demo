@@ -48,7 +48,7 @@
     </div>
 
     <div class="lg:col-span-2 space-y-5">
-        @if(auth()->user()->hasRole('owner') && $pendingUsers->isNotEmpty())
+        @if(auth()->user()->hasRole(['owner', 'admin']) && $pendingUsers->isNotEmpty())
             <section class="bg-amber-50 border border-amber-200 rounded-xl p-5">
                 <h2 class="text-base font-semibold text-amber-900 mb-1">Pending Sign-ups</h2>
                 <p class="text-xs text-amber-800 mb-3">Approve only people you recognize. They cannot sign in until approved.</p>
