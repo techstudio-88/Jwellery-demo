@@ -19,6 +19,56 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function showSignup()
+    {
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('auth.signup');
+    }
+
+    public function signup(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:190', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:10', 'confirmed'],
+        ]);
+
+        // Serialize first-account creation so two simultaneous signups cannot both become Owner.
+        $lock = DB::selectOne("SELECT GET_LOCK('jewelerp_first_owner_bootstrap', 10) AS acquired");
+        if ((int) ($lock->acquired ?? 0) !== 1) {
+            return back()->withErrors(['email' => 'Sign up is temporarily busy. Please try again.'])->withInput($request->except('password', 'password_confirmation'));
+        }
+
+        try {
+            $user = DB::transaction(function () use ($data) {
+                $isFirstAccount = !User::query()->exists();
+
+                return User::create([
+                    'name' => $data['name'],
+                    'email' => strtolower($data['email']),
+                    'password' => $data['password'],
+                    'email_verified_at' => now(),
+                    'role' => $isFirstAccount ? 'owner' : 'pending',
+                    'is_active' => $isFirstAccount,
+                ]);
+            });
+        } finally {
+            DB::selectOne("SELECT RELEASE_LOCK('jewelerp_first_owner_bootstrap') AS released");
+        }
+
+        if (!$user->is_active) {
+            return redirect()->route('login')->with('status', 'Your account has been created. An Owner must approve it before you can sign in.');
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return redirect()->route('dashboard')->with('success', 'Welcome to JewelERP. Your Owner account is ready.');
+    }
+
     public function login(Request $request)
     {
         $credentials = $request->validate([
