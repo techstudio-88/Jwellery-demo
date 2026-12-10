@@ -45,15 +45,13 @@ Route::get('/health/database', function () {
     }
 });
 
-// Auth
-Route::get('/signup', [AuthController::class, 'showSignup'])->name('signup');
-Route::post('/signup', [AuthController::class, 'signup'])->middleware('throttle:5,1')->name('signup.post');
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+// Public presentation mode: root opens a fictional, read-only demo dashboard.
+// Authentication screens are hidden from the public demo; operational routes remain protected.
+Route::view('/', 'demo')->name('dashboard');
+Route::redirect('/login', '/')->name('login');
+Route::redirect('/signup', '/')->name('signup');
 
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
     // Module 4: Metal Rates
     Route::get('/rates', [MetalRateController::class, 'index'])->name('rates.index');
