@@ -47,7 +47,36 @@
         </div>
     </div>
 
-    <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5">
+    <div class="lg:col-span-2 space-y-5">
+        @if(auth()->user()->hasRole('owner') && $pendingUsers->isNotEmpty())
+            <section class="bg-amber-50 border border-amber-200 rounded-xl p-5">
+                <h2 class="text-base font-semibold text-amber-900 mb-1">Pending Sign-ups</h2>
+                <p class="text-xs text-amber-800 mb-3">Approve only people you recognize. They cannot sign in until approved.</p>
+                <div class="space-y-3">
+                    @foreach($pendingUsers as $pending)
+                        <div class="bg-white border border-amber-100 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                            <div>
+                                <div class="font-semibold text-sm">{{ $pending->name }}</div>
+                                <div class="text-xs text-slate-500">{{ $pending->email }}</div>
+                            </div>
+                            <form action="{{ route('admin.staff.approve-signup', $pending) }}" method="POST" class="flex items-center gap-2">
+                                @csrf
+                                <select name="role" class="border border-slate-300 rounded-lg px-2 py-2 text-xs">
+                                    <option value="salesperson">Salesperson</option>
+                                    <option value="cashier">Cashier</option>
+                                    <option value="artisan">Artisan</option>
+                                    <option value="accountant">Accountant</option>
+                                    <option value="manager">Manager</option>
+                                </select>
+                                <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-xs font-semibold">Approve</button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
         <h2 class="text-base font-semibold text-slate-800 mb-3">Staff Directory & Targets</h2>
         <table class="w-full text-xs">
             <thead class="bg-slate-50 text-slate-500 uppercase">
@@ -77,7 +106,9 @@
             </tbody>
         </table>
 
-        <h3 class="text-sm font-semibold text-slate-800 mt-6 mb-2">Today's Attendance</h3>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-5">
+        <h3 class="text-sm font-semibold text-slate-800 mb-2">Today's Attendance</h3>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
             @forelse($attendances as $att)
                 <div class="border rounded-lg p-2 flex justify-between">
@@ -87,6 +118,7 @@
             @empty
                 <div class="text-slate-400 col-span-3">No attendance marked today yet.</div>
             @endforelse
+        </div>
         </div>
     </div>
 </div>
