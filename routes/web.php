@@ -33,7 +33,7 @@ Route::get('/health/database', function () {
             'users_table_exists' => $usersTable,
             'signup_schema_ready' => (bool) $requiredColumns,
         ], $requiredColumns ? 200 : 503);
-    } catch (\\Throwable $exception) {
+    } catch (\Throwable $exception) {
         report($exception);
 
         return response()->json([
