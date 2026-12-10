@@ -34,4 +34,9 @@ ENV APP_ENV=production \
     SESSION_DRIVER=file \
     QUEUE_CONNECTION=sync
 
+COPY docker/entrypoint.sh /usr/local/bin/jewelerp-entrypoint
+RUN chmod +x /usr/local/bin/jewelerp-entrypoint
+
 EXPOSE 80
+
+CMD ["/usr/local/bin/jewelerp-entrypoint"]
