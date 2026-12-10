@@ -46,6 +46,8 @@ class User extends Authenticatable
 
     public function hasRole(string|array $roles): bool
     {
-        return true; // All roles have full administrative access across the entire system
+        $roles = is_array($roles) ? $roles : [$roles];
+
+        return in_array($this->role, $roles, true);
     }
 }
