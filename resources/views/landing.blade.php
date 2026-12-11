@@ -133,6 +133,37 @@
             </div>
         </section>
 
+        <section class="landing-wrap showroom-day" aria-labelledby="showroom-day-heading">
+            <div class="showroom-day-intro">
+                <span class="section-eyebrow">A day in your showroom</span>
+                <h2 id="showroom-day-heading">Every detail has its place.</h2>
+                <p>Keep the work behind every piece connected—from the moment it arrives to the care that brings a customer back.</p>
+            </div>
+            <div class="showroom-day-steps">
+                <article class="showroom-day-step">
+                    <span class="showroom-day-number">01</span>
+                    <div>
+                        <h3>Receive and record</h3>
+                        <p>Capture product details, weight, purity, supplier and hallmark information in one clear record.</p>
+                    </div>
+                </article>
+                <article class="showroom-day-step">
+                    <span class="showroom-day-number">02</span>
+                    <div>
+                        <h3>Price and sell</h3>
+                        <p>Bring live metal rates, making charges, tax and payments into the counter workflow.</p>
+                    </div>
+                </article>
+                <article class="showroom-day-step">
+                    <span class="showroom-day-number">03</span>
+                    <div>
+                        <h3>Stay connected</h3>
+                        <p>Keep customer plans, custom orders, repairs and follow-up close to the original sale.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
         <section id="workflow" class="workflow-section">
             <div class="landing-wrap workflow-grid">
                 <div class="workflow-copy">
