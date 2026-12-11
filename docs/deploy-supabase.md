@@ -38,9 +38,9 @@ For local commands, use the same `DB_*` values in an ignored `.env` file. Do not
 1. Link the repository to a Vercel project using the Vercel CLI or Git integration. `Dockerfile.vercel` selects the Container preset; if Vercel has already linked the project to another framework, set its framework to **Container** (`vercel project update --framework container --yes`).
 2. Add the environment variables above to the target deployment environments.
 3. Deploy a Preview first, then check `/up` and `/health/database`. Promote/deploy to Production only after the preview and database health checks pass.
-4. Vercel routes container HTTP traffic to port `80`; keep Apache listening on port `80` and do not override `PORT`.
+4. Vercel routes container HTTP traffic to `$PORT` (default `80`). The startup script configures Apache from that value, so either the default or an explicitly configured numeric port works.
 
-The container builds frontend assets and Composer dependencies itself. On startup, it verifies the required production secrets and applies pending migrations before serving HTTP. PostgreSQL advisory locking serializes migration startup if Vercel starts multiple instances together. Migrations do not seed data or drop existing tables. Never run `migrate:fresh` on production.
+The container builds frontend assets and Composer dependencies itself. On startup, it validates production secrets, starts pending migrations in the background, and promptly starts Apache so a slow database cannot block Vercel's port-listener deadline. PostgreSQL advisory locking serializes migrations if cold starts overlap. Check `/health/database` before treating the schema as ready. Migrations do not seed data or drop existing tables. Never run `migrate:fresh` on production.
 
 ## Runtime constraints and safety
 
