@@ -23,6 +23,9 @@
             </div>
 
             <!-- Quick Pick Grid -->
+            <p x-show="catalogLoading" class="mt-3 text-xs text-slate-500" role="status">Searching available stock…</p>
+            <p x-show="catalogError" class="mt-3 text-xs text-rose-600" role="alert">Could not load stock. Try searching again.</p>
+            <p x-show="!catalogLoading && !catalogError && catalog.length === 0" class="mt-3 text-xs text-slate-500">No matching stock found.</p>
             <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 max-h-52 overflow-y-auto">
                 <template x-for="item in filteredCatalog()" :key="item.id">
                     <button type="button" @click="addItem(item)" class="text-left p-2.5 rounded-lg border border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition">
@@ -229,7 +232,11 @@
 <script>
 function jewelleryPos() {
     return {
-        catalog: @json($availableItems),
+        catalog: [],
+        catalogLoading: false,
+        catalogError: false,
+        catalogRequestId: 0,
+        searchTimer: null,
         branchId: '{{ $branchId }}',
         search: '',
         cart: [],
@@ -241,18 +248,45 @@ function jewelleryPos() {
         schemeAdjusted: 0,
         paidAmount: 0,
 
-        filteredCatalog() {
-            const q = this.search.toLowerCase().trim();
-            if (!q) return this.catalog.slice(0, 12);
-            return this.catalog.filter(i =>
-                i.name.toLowerCase().includes(q) ||
-                i.item_code.toLowerCase().includes(q) ||
-                i.barcode.toLowerCase().includes(q) ||
-                (i.huid && i.huid.toLowerCase().includes(q))
-            );
+        init() {
+            this.loadCatalog();
+            this.$watch('search', () => {
+                clearTimeout(this.searchTimer);
+                this.searchTimer = setTimeout(() => this.loadCatalog(), 250);
+            });
         },
 
-        addFirstMatch() {
+        async loadCatalog() {
+            const requestId = ++this.catalogRequestId;
+            this.catalogLoading = true;
+            this.catalogError = false;
+
+            try {
+                const query = new URLSearchParams({ q: this.search.trim() });
+                const catalogUrl = @json(route('pos.catalog', [], false));
+                const response = await fetch(`${catalogUrl}?${query}`, {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                if (!response.ok) throw new Error('Catalog request failed');
+                const result = await response.json();
+                if (requestId === this.catalogRequestId) this.catalog = result.items || [];
+            } catch (error) {
+                if (requestId === this.catalogRequestId) {
+                    this.catalog = [];
+                    this.catalogError = true;
+                }
+            } finally {
+                if (requestId === this.catalogRequestId) this.catalogLoading = false;
+            }
+        },
+
+        filteredCatalog() {
+            return this.catalog;
+        },
+
+        async addFirstMatch() {
+            clearTimeout(this.searchTimer);
+            await this.loadCatalog();
             const list = this.filteredCatalog();
             if (list.length > 0) {
                 this.addItem(list[0]);
@@ -293,7 +327,7 @@ function jewelleryPos() {
                 gross_weight: 10,
                 stone_weight: 0,
                 net_weight: 10,
-                metal_rate: {{ \App\Models\MetalRate::latestRate('Gold', '22K') }},
+                metal_rate: {{ $metalRates['Gold 22K'] ?? 0 }},
                 making_charge_type: 'per_gram',
                 making_charge_rate: 600,
                 wastage_pct: 0,

@@ -30,42 +30,70 @@ class PosController extends Controller
         $branches = Branch::where('is_active', true)->get();
         $customers = Customer::orderBy('name')->get();
         $salespersons = User::whereIn('role', ['salesperson', 'manager', 'admin'])->get();
-        $availableItems = InventoryItem::with('product')
-            ->where('status', 'available')
-            ->get()
-            ->map(function ($item) {
-                $metal = $item->product->metal_type ?? 'Gold';
-                $rate = MetalRate::latestRate($metal, $item->purity, $item->branch_id);
-                return [
-                    'id' => $item->id,
-                    'item_code' => $item->item_code,
-                    'barcode' => $item->barcode,
-                    'huid' => $item->huid,
-                    'name' => $item->product->name ?? $item->item_code,
-                    'metal_type' => $metal,
-                    'purity' => $item->purity,
-                    'gross_weight' => (float) $item->gross_weight,
-                    'stone_weight' => (float) $item->stone_weight,
-                    'net_weight' => (float) $item->net_weight,
-                    'metal_rate' => $rate,
-                    'making_charge_type' => $item->product->making_charge_type ?? 'per_gram',
-                    'making_charge_rate' => (float) ($item->product->making_charge_value ?? 600),
-                    'wastage_pct' => (float) ($item->product->wastage_pct ?? 0),
-                    'stone_charge' => (float) $item->stone_charge,
-                    'diamond_charge' => (float) $item->diamond_charge,
-                    'hallmark_charge' => (float) $item->hallmark_charge,
-                    'other_charge' => (float) $item->other_charge,
-                    'gst_rate' => (float) ($item->product->gst_rate ?? 3.0),
-                ];
-            });
-
         $recentInvoices = Invoice::with(['customer', 'branch'])->latest('billed_at')->take(10)->get();
-        $oldGoldAvailable = OldGoldPurchase::with('customer')->where('status', 'approved')->whereNull('invoice_id')->get();
+        $oldGoldAvailable = OldGoldPurchase::with('customer')->where('status', 'approved')->whereNull('invoice_id')->take(100)->get();
 
         return view('pos.index', compact(
             'branchId', 'branches', 'customers', 'salespersons',
-            'availableItems', 'recentInvoices', 'oldGoldAvailable'
+            'recentInvoices', 'oldGoldAvailable'
         ));
+    }
+
+    public function catalog(Request $request)
+    {
+        $data = $request->validate(['q' => ['nullable', 'string', 'max:80']]);
+        $search = trim($data['q'] ?? '');
+        $normalizedSearch = Str::lower($search);
+
+        $items = InventoryItem::with('product')
+            ->where('status', 'available')
+            ->when($search !== '', function ($query) use ($search, $normalizedSearch) {
+                $query->where(function ($query) use ($search, $normalizedSearch) {
+                    $query->whereRaw('LOWER(item_code) LIKE ?', ["%{$normalizedSearch}%"])
+                        ->orWhere('barcode', 'like', "{$search}%")
+                        ->orWhereRaw('LOWER(huid) LIKE ?', ["{$normalizedSearch}%"])
+                        ->orWhereHas('product', fn ($product) => $product->whereRaw('LOWER(name) LIKE ?', ["%{$normalizedSearch}%"]));
+                });
+            })
+            ->orderBy('item_code')
+            ->limit($search === '' ? 12 : 30)
+            ->get();
+
+        $rateKeys = $items->map(fn ($item) => [
+            'metal_type' => $item->product?->metal_type ?? 'Gold',
+            'purity' => $item->purity,
+            'branch_id' => $item->branch_id,
+        ])->all();
+        $rateMap = MetalRate::latestRatesFor($rateKeys);
+
+        $catalog = $items->map(function ($item) use ($rateMap) {
+            $product = $item->product;
+            $metal = $product?->metal_type ?? 'Gold';
+
+            return [
+                'id' => $item->id,
+                'item_code' => $item->item_code,
+                'barcode' => $item->barcode,
+                'huid' => $item->huid,
+                'name' => $product?->name ?? $item->item_code,
+                'metal_type' => $metal,
+                'purity' => $item->purity,
+                'gross_weight' => (float) $item->gross_weight,
+                'stone_weight' => (float) $item->stone_weight,
+                'net_weight' => (float) $item->net_weight,
+                'metal_rate' => $rateMap[MetalRate::rateMapKey($item->branch_id, $metal, $item->purity)] ?? 0.0,
+                'making_charge_type' => $product?->making_charge_type ?? 'per_gram',
+                'making_charge_rate' => (float) ($product?->making_charge_value ?? 600),
+                'wastage_pct' => (float) ($product?->wastage_pct ?? 0),
+                'stone_charge' => (float) $item->stone_charge,
+                'diamond_charge' => (float) $item->diamond_charge,
+                'hallmark_charge' => (float) $item->hallmark_charge,
+                'other_charge' => (float) $item->other_charge,
+                'gst_rate' => (float) ($product?->gst_rate ?? 3.0),
+            ];
+        })->values();
+
+        return response()->json(['items' => $catalog]);
     }
 
     public function calculatePreview(Request $request, JewelleryPriceCalculator $calculator)

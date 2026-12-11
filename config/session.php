@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Str;
 
+$isVercel = filter_var(env('VERCEL', false), FILTER_VALIDATE_BOOLEAN);
+
 return [
 
     /*
@@ -18,7 +20,9 @@ return [
     |
     */
 
-    'driver' => env('SESSION_DRIVER', 'database'),
+    // Cookie-backed sessions avoid a Supabase read/write on every web request
+    // and remain portable across Vercel container instances and cold starts.
+    'driver' => $isVercel ? 'cookie' : env('SESSION_DRIVER', 'database'),
 
     /*
     |--------------------------------------------------------------------------
@@ -169,7 +173,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    'secure' => $isVercel ? true : env('SESSION_SECURE_COOKIE'),
 
     /*
     |--------------------------------------------------------------------------

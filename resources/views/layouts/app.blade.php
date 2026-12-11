@@ -124,11 +124,11 @@
 
             <div class="flex shrink-0 items-center gap-2 text-xs sm:gap-4">
                 <div class="hidden md:flex items-center gap-3 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-full text-amber-900 font-medium">
-                    <span>24K: ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '24K'), 0) }}/g</span>
+                    <span>24K: ₹{{ number_format($metalRates['Gold 24K'] ?? 0, 0) }}/g</span>
                     <span class="text-amber-300">|</span>
-                    <span>22K: ₹{{ number_format(\App\Models\MetalRate::latestRate('Gold', '22K'), 0) }}/g</span>
+                    <span>22K: ₹{{ number_format($metalRates['Gold 22K'] ?? 0, 0) }}/g</span>
                     <span class="text-amber-300">|</span>
-                    <span>Silver: ₹{{ number_format(\App\Models\MetalRate::latestRate('Silver', '999'), 0) }}/g</span>
+                    <span>Silver: ₹{{ number_format($metalRates['Silver 999'] ?? 0, 0) }}/g</span>
                 </div>
                 <a href="{{ route('pos.index') }}" class="whitespace-nowrap rounded-lg bg-amber-600 px-3 py-2 font-semibold text-white transition hover:bg-amber-700 sm:px-3.5 sm:py-1.5">+ New Bill</a>
                 <form action="{{ route('logout') }}" method="POST">

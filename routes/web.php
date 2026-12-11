@@ -97,6 +97,7 @@ Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
 
     // Modules 5, 6, 17: POS, Billing, Price Engine, Returns
     Route::get('/pos', [PosController::class, 'index'])->name('pos.index');
+    Route::get('/pos/catalog', [PosController::class, 'catalog'])->name('pos.catalog');
     Route::post('/pos/calculate', [PosController::class, 'calculatePreview'])->name('pos.calculate');
     Route::post('/pos/checkout', [PosController::class, 'store'])->name('pos.store');
     Route::get('/invoices', [PosController::class, 'invoices'])->name('pos.invoices');

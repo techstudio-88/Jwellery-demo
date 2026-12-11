@@ -21,10 +21,10 @@ class PlatformAdminController extends Controller
 
         return view('admin.platform', [
             'users' => $users,
-            'settings' => [
-                'business_name' => Setting::get('business_name', 'JewelERP'),
-                'tagline' => Setting::get('tagline', 'Jewellery Suite'),
-            ],
+            'settings' => Setting::getMany([
+                'business_name' => 'JewelERP',
+                'tagline' => 'Jewellery Suite',
+            ]),
             'activeUsers' => $users->where('is_active', true)->count(),
             'expiringTrials' => $users->filter(fn (User $user) => $user->trial_ends_at && $user->trial_ends_at->isFuture())->count(),
         ]);
@@ -74,9 +74,18 @@ class PlatformAdminController extends Controller
             'tagline' => ['nullable', 'string', 'max:200'],
         ]);
 
+        $timestamp = now();
+        $rows = [];
         foreach ($data as $key => $value) {
-            Setting::set($key, $value ?? '', 'general');
+            $rows[] = [
+                'key' => $key,
+                'value' => $value ?? '',
+                'group' => 'general',
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ];
         }
+        Setting::upsert($rows, ['key'], ['value', 'group', 'updated_at']);
 
         return back()->with('status', 'App identity and currency preferences saved.');
     }
