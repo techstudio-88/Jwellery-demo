@@ -38,8 +38,17 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:10', 'confirmed'],
         ]);
 
-        // Serialize first-account creation so two simultaneous signups cannot both become Owner.
-        $lock = DB::selectOne("SELECT GET_LOCK('jewelerp_first_owner_bootstrap', 10) AS acquired");
+        // Serialize first-account creation across PostgreSQL and legacy MySQL deployments.
+        $driver = DB::connection()->getDriverName();
+        $lockName = 'jewelerp_first_owner_bootstrap';
+        if ($driver === 'pgsql') {
+            $lock = DB::selectOne('SELECT pg_try_advisory_lock(hashtextextended(?, 0)) AS acquired', [$lockName]);
+        } elseif ($driver === 'mysql') {
+            $lock = DB::selectOne('SELECT GET_LOCK(?, 10) AS acquired', [$lockName]);
+        } else {
+            $lock = (object) ['acquired' => 1];
+        }
+
         if ((int) ($lock->acquired ?? 0) !== 1) {
             return back()->withErrors(['email' => 'Sign up is temporarily busy. Please try again.'])->withInput($request->except('password', 'password_confirmation'));
         }
@@ -58,7 +67,11 @@ class AuthController extends Controller
                 ]);
             });
         } finally {
-            DB::selectOne("SELECT RELEASE_LOCK('jewelerp_first_owner_bootstrap') AS released");
+            if ($driver === 'pgsql') {
+                DB::select('SELECT pg_advisory_unlock(hashtextextended(?, 0))', [$lockName]);
+            } elseif ($driver === 'mysql') {
+                DB::selectOne('SELECT RELEASE_LOCK(?) AS released', [$lockName]);
+            }
         }
 
         if (!$user->is_active) {
