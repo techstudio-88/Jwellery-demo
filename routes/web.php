@@ -49,7 +49,7 @@ Route::get('/health/database', function () {
 // Real application entry: guests sign in; authenticated users reach the operational dashboard.
 Route::get('/', fn () => Auth::check()
     ? redirect()->route('dashboard')
-    : redirect()->route('login')
+    : view('landing')
 )->name('home');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
