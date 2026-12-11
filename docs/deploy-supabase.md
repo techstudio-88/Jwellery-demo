@@ -25,7 +25,7 @@ DB_PASSWORD=<Supabase database password>
 DB_SSLMODE=require
 
 CACHE_STORE=database
-SESSION_DRIVER=database
+SESSION_DRIVER=cookie
 QUEUE_CONNECTION=sync
 ```
 
@@ -44,7 +44,7 @@ The container builds frontend assets and Composer dependencies itself. On startu
 
 ## Runtime constraints and safety
 
-- Vercel containers scale down and can restart; their local filesystem is **not persistent**. This image stores cache and sessions in PostgreSQL rather than local files. Use external object storage for any files that must survive a restart.
+- Vercel containers scale down and can restart; their local filesystem is **not persistent**. Web sessions use Laravel's encrypted, secure, HTTP-only cookie driver so a user stays signed in across container instances without a database round-trip on each request. Shared cache/rate-limit state remains in PostgreSQL. Use external object storage for any files that must survive a restart.
 - Keep production and preview database credentials separate. Do not point a preview deployment at a live production database.
 - Vercel has request/body/runtime limits that apply to the Container Runtime. Confirm the limits fit your actual workloads before using it for store operations.
 - This app currently opens a public, read-only demo dashboard. Authentication and onboarding are not yet configured as a private, production-ready live ERP flow. Do not enter real customer, staff, or transaction data until that access policy is completed and reviewed.

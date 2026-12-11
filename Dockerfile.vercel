@@ -31,7 +31,7 @@ ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     CACHE_STORE=database \
-    SESSION_DRIVER=database \
+    SESSION_DRIVER=cookie \
     QUEUE_CONNECTION=sync
 
 COPY docker/entrypoint.sh /usr/local/bin/jewelerp-entrypoint

@@ -21,15 +21,23 @@ class MetalRateController extends Controller
         $branches = Branch::where('is_active', true)->get();
         $diamondConfigs = DiamondRateConfig::all();
 
-        $currentRates = [
-            'Gold 24K' => MetalRate::latestRate('Gold', '24K'),
-            'Gold 22K' => MetalRate::latestRate('Gold', '22K'),
-            'Gold 20K' => MetalRate::latestRate('Gold', '20K'),
-            'Gold 18K' => MetalRate::latestRate('Gold', '18K'),
-            'Gold 14K' => MetalRate::latestRate('Gold', '14K'),
-            'Silver 999' => MetalRate::latestRate('Silver', '999'),
-            'Platinum 950' => MetalRate::latestRate('Platinum', '950'),
+        $ratePairs = [
+            'Gold 24K' => ['Gold', '24K'],
+            'Gold 22K' => ['Gold', '22K'],
+            'Gold 20K' => ['Gold', '20K'],
+            'Gold 18K' => ['Gold', '18K'],
+            'Gold 14K' => ['Gold', '14K'],
+            'Silver 999' => ['Silver', '999'],
+            'Platinum 950' => ['Platinum', '950'],
         ];
+        $rateMap = MetalRate::latestRatesFor(array_map(
+            fn ($pair) => ['metal_type' => $pair[0], 'purity' => $pair[1]],
+            array_values($ratePairs),
+        ));
+        $currentRates = [];
+        foreach ($ratePairs as $label => [$metal, $purity]) {
+            $currentRates[$label] = $rateMap[MetalRate::rateMapKey(null, $metal, $purity)] ?? 0.0;
+        }
 
         $cities = LiveMetalRateService::CITIES;
         $selectedCity = request('city', 'guwahati');

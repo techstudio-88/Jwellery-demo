@@ -11,6 +11,28 @@
     display: none !important;
 }
 
+button[data-submitting] {
+    cursor: wait;
+    opacity: .82;
+}
+
+button[data-submitting]::after {
+    display: inline-block;
+    width: .9em;
+    height: .9em;
+    margin-left: .55rem;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    content: '';
+    vertical-align: -.1em;
+    animation: form-submit-spin .7s linear infinite;
+}
+
+@keyframes form-submit-spin {
+    to { transform: rotate(360deg); }
+}
+
 html {
     scroll-behavior: smooth;
 }

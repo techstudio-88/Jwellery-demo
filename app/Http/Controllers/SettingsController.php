@@ -10,22 +10,22 @@ class SettingsController extends Controller
 {
     public function index()
     {
-        $settings = [
-            'business_name' => Setting::get('business_name', 'JewelERP Showroom'),
-            'tagline' => Setting::get('tagline', 'Fine Jewellery & Bullion Suite'),
-            'phone' => Setting::get('phone', '+91 22 2345 6789'),
-            'email' => Setting::get('email', 'contact@jewelerp.in'),
-            'address' => Setting::get('address', '142 Sheikh Memon Street, Zaveri Bazaar, Mumbai'),
-            'gstin' => Setting::get('gstin', '27AABCS1429B1Z5'),
-            'pan_number' => Setting::get('pan_number', 'ABCPS1234D'),
-            'hallmark_center' => Setting::get('hallmark_center', 'BIS Mumbai Assaying & Hallmarking Center'),
-            'default_rate_city' => Setting::get('default_rate_city', 'guwahati'),
-            'default_making_type' => Setting::get('default_making_type', 'per_gram'),
-            'default_making_rate' => Setting::get('default_making_rate', '650'),
-            'default_wastage_pct' => Setting::get('default_wastage_pct', '2.0'),
-            'default_gst_rate' => Setting::get('default_gst_rate', '3.0'),
-            'currency_symbol' => Setting::get('currency_symbol', '₹'),
-        ];
+        $settings = Setting::getMany([
+            'business_name' => 'JewelERP Showroom',
+            'tagline' => 'Fine Jewellery & Bullion Suite',
+            'phone' => '+91 22 2345 6789',
+            'email' => 'contact@jewelerp.in',
+            'address' => '142 Sheikh Memon Street, Zaveri Bazaar, Mumbai',
+            'gstin' => '27AABCS1429B1Z5',
+            'pan_number' => 'ABCPS1234D',
+            'hallmark_center' => 'BIS Mumbai Assaying & Hallmarking Center',
+            'default_rate_city' => 'guwahati',
+            'default_making_type' => 'per_gram',
+            'default_making_rate' => '650',
+            'default_wastage_pct' => '2.0',
+            'default_gst_rate' => '3.0',
+            'currency_symbol' => '₹',
+        ]);
 
         return view('settings.index', compact('settings'));
     }
@@ -49,9 +49,18 @@ class SettingsController extends Controller
             'currency_symbol' => 'nullable|string|max:10',
         ]);
 
+        $timestamp = now();
+        $rows = [];
         foreach ($data as $key => $value) {
-            Setting::set($key, (string) ($value ?? ''));
+            $rows[] = [
+                'key' => $key,
+                'value' => (string) ($value ?? ''),
+                'group' => 'general',
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
+            ];
         }
+        Setting::upsert($rows, ['key'], ['value', 'group', 'updated_at']);
 
         AuditService::log('Settings', 'update', "Updated showroom settings, Business Name: {$data['business_name']}");
 
