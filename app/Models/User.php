@@ -20,6 +20,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'trial_ends_at' => 'datetime',
             'password' => 'hashed',
             'mfa_enabled' => 'boolean',
             'is_active' => 'boolean',
@@ -42,6 +43,11 @@ class User extends Authenticatable
     public function salesInvoices()
     {
         return $this->hasMany(Invoice::class, 'salesperson_id');
+    }
+
+    public function trialHasExpired(): bool
+    {
+        return $this->trial_ends_at !== null && $this->trial_ends_at->isPast();
     }
 
     public function hasRole(string|array $roles): bool
