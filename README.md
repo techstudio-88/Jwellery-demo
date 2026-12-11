@@ -124,6 +124,21 @@ Open **[http://localhost:8000](http://localhost:8000)** in your browser.
 
 ---
 
+## 🧪 Trial access and platform administration
+
+On a fresh installation with no user accounts, the landing page offers a 3-day trial. The first account becomes the owner; sign-up is closed after that first account is created. Trial expiry is enforced at login and on every authenticated request.
+
+The separate platform console is at `/yug@admin`. Configure `ADMIN_PASSWORD_HASH` in your deployment secret manager with a bcrypt/Argon hash (never store the plaintext password in the repository). To create a hash interactively, run `php artisan tinker`, then enter:
+
+```php
+$password = \Laravel\Prompts\password('New platform admin password');
+echo \Illuminate\Support\Facades\Hash::make($password);
+```
+
+The console supports app-wide business name/tagline branding and account activation or trial expiry management. Console sessions expire after two hours.
+
+---
+
 ## 👥 Demo Staff Credentials
 
 All demo accounts use the default password: `password`

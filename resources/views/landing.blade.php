@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#fffdfa">
     <meta name="description" content="A calmer, clearer way to manage jewellery inventory, billing, metal rates and customer relationships.">
-    <title>JewelERP — Jewellery, beautifully in balance</title>
+    <title>{{ $businessName ?? 'JewelERP' }} — Jewellery, beautifully in balance</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="site-landing">
     <header class="landing-wrap landing-nav">
-        <a class="landing-brand" href="{{ route('home') }}" aria-label="JewelERP home">
+        <a class="landing-brand" href="{{ route('home') }}" aria-label="{{ $businessName ?? 'JewelERP' }} home">
             <span class="landing-brand-mark" aria-hidden="true">✦</span>
-            <span class="landing-brand-copy"><strong>JewelERP</strong><small>JEWELLERY SUITE</small></span>
+            <span class="landing-brand-copy"><strong>{{ $businessName ?? 'JewelERP' }}</strong><small>{{ strtoupper($businessTagline ?? 'Jewellery Suite') }}</small></span>
         </a>
 
         <nav class="landing-nav-links" aria-label="Main navigation">
@@ -23,8 +23,8 @@
 
         <div class="landing-nav-actions">
             <a class="landing-signin" href="{{ route('login') }}">Sign in</a>
-            <a class="landing-button landing-button-primary" href="{{ route('signup') }}">
-                Get started
+            <a class="landing-button landing-button-primary" href="{{ route('trial.create') }}">
+                Start 3-day trial
                 <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
         </div>
@@ -37,8 +37,8 @@
                 <h1 id="hero-heading" class="hero-title">The craft is yours.<em>We’ll mind the details.</em></h1>
                 <p class="hero-lead">Bring your stock, sales, metal rates and customer care into one beautifully clear workspace—so you can spend more time with the people and pieces that matter.</p>
                 <div class="hero-actions">
-                    <a class="landing-button landing-button-gold" href="{{ route('signup') }}">
-                        Create your workspace
+                    <a class="landing-button landing-button-gold" href="{{ route('trial.create') }}">
+                        Start your 3-day trial
                         <svg viewBox="0 0 20 20" width="16" height="16" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     </a>
                     <a class="landing-button landing-button-primary" href="{{ route('login') }}">I already have an account</a>
@@ -144,7 +144,7 @@
                         <li><span>✓</span> Keep rates and billing in the same workflow</li>
                         <li><span>✓</span> Follow orders, repairs and customer plans</li>
                     </ul>
-                    <a class="landing-button landing-button-primary" href="{{ route('signup') }}">Explore your workspace <span aria-hidden="true">→</span></a>
+                    <a class="landing-button landing-button-primary" href="{{ route('trial.create') }}">Start 3-day trial <span aria-hidden="true">→</span></a>
                 </div>
 
                 <div class="workflow-preview" aria-label="Illustrative JewelERP dashboard preview">
@@ -171,12 +171,12 @@
                 <h2>Give your craft a workspace that keeps up.</h2>
                 <p>Start with a clearer view of the business behind every beautiful piece.</p>
             </div>
-            <a class="landing-button landing-button-gold" href="{{ route('signup') }}">Create your workspace <span aria-hidden="true">→</span></a>
+            <a class="landing-button landing-button-gold" href="{{ route('trial.create') }}">Start your 3-day trial <span aria-hidden="true">→</span></a>
         </section>
     </main>
 
     <footer class="landing-wrap landing-footer">
-        <a class="landing-brand" href="{{ route('home') }}"><span class="landing-brand-mark" aria-hidden="true">✦</span><span class="landing-brand-copy"><strong>JewelERP</strong><small>JEWELLERY SUITE</small></span></a>
+        <a class="landing-brand" href="{{ route('home') }}"><span class="landing-brand-mark" aria-hidden="true">✦</span><span class="landing-brand-copy"><strong>{{ $businessName ?? 'JewelERP' }}</strong><small>{{ strtoupper($businessTagline ?? 'Jewellery Suite') }}</small></span></a>
         <span>Built for the people behind every piece.</span>
         <a href="{{ route('login') }}">Sign in to your workspace&nbsp; →</a>
     </footer>

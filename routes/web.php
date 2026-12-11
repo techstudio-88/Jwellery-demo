@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\AdminBranchController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PlatformAdminController;
+use App\Http\Controllers\TrialController;
 use App\Http\Controllers\CustomerCrmController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
@@ -14,6 +16,7 @@ use App\Http\Controllers\PurchaseSupplierController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\RequirePlatformAdmin;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -32,15 +35,15 @@ Route::get('/health/database', function () {
         return response()->json([
             'database_connected' => true,
             'users_table_exists' => $usersTable,
-            'signup_schema_ready' => (bool) $requiredColumns,
-        ], $requiredColumns ? 200 : 503);
+            'trial_schema_ready' => (bool) ($requiredColumns && Schema::hasColumn('users', 'trial_ends_at')),
+        ], ($requiredColumns && Schema::hasColumn('users', 'trial_ends_at')) ? 200 : 503);
     } catch (\Throwable $exception) {
         report($exception);
 
         return response()->json([
             'database_connected' => false,
             'users_table_exists' => false,
-            'signup_schema_ready' => false,
+            'trial_schema_ready' => false,
             'status' => 'database_check_failed',
         ], 503);
     }
@@ -54,8 +57,16 @@ Route::get('/', fn () => Auth::check()
 
 Route::get('/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
 Route::post('/login', [AuthController::class, 'login'])->middleware('guest')->name('login.post');
-Route::get('/signup', [AuthController::class, 'showSignup'])->middleware('guest')->name('signup');
-Route::post('/signup', [AuthController::class, 'signup'])->middleware('guest')->name('signup.post');
+Route::get('/trial', [TrialController::class, 'create'])->middleware('guest')->name('trial.create');
+Route::post('/trial', [TrialController::class, 'store'])->middleware('guest')->name('trial.store');
+
+Route::get('/yug@admin', [PlatformAdminController::class, 'index'])->name('platform-admin.index');
+Route::post('/yug@admin/authenticate', [PlatformAdminController::class, 'authenticate'])->name('platform-admin.authenticate');
+Route::middleware(RequirePlatformAdmin::class)->prefix('/yug@admin')->name('platform-admin.')->group(function () {
+    Route::post('/logout', [PlatformAdminController::class, 'logout'])->name('logout');
+    Route::post('/branding', [PlatformAdminController::class, 'updateBranding'])->name('branding');
+    Route::post('/accounts/{user}', [PlatformAdminController::class, 'updateUser'])->name('accounts.update');
+});
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
