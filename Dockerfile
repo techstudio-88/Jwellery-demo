@@ -1,4 +1,4 @@
-# Production container for the Laravel 13 application on Vercel
+# Production container for the Laravel 13 application (Docker-compatible hosts)
 FROM node:22-bookworm-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json* ./
@@ -11,9 +11,9 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 WORKDIR /var/www/html
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libicu-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+    git unzip libicu-dev libzip-dev libpq-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_mysql bcmath exif intl zip gd opcache \
+    && docker-php-ext-install -j"$(nproc)" pdo_mysql pdo_pgsql bcmath exif intl zip gd opcache \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 
@@ -30,8 +30,8 @@ COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
-    CACHE_STORE=file \
-    SESSION_DRIVER=file \
+    CACHE_STORE=database \
+    SESSION_DRIVER=database \
     QUEUE_CONNECTION=sync
 
 COPY docker/entrypoint.sh /usr/local/bin/jewelerp-entrypoint

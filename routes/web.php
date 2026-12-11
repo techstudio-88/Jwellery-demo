@@ -15,6 +15,7 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\WorkshopController;
 use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -45,13 +46,20 @@ Route::get('/health/database', function () {
     }
 });
 
-// Public presentation mode: root opens a fictional, read-only demo dashboard.
-// Authentication screens are hidden from the public demo; operational routes remain protected.
-Route::view('/', 'demo')->name('dashboard');
-Route::redirect('/login', '/')->name('login');
-Route::redirect('/signup', '/')->name('signup');
+// Real application entry: guests sign in; authenticated users reach the operational dashboard.
+Route::get('/', fn () => Auth::check()
+    ? redirect()->route('dashboard')
+    : redirect()->route('login')
+)->name('home');
+
+Route::get('/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware('guest')->name('login.post');
+Route::get('/signup', [AuthController::class, 'showSignup'])->middleware('guest')->name('signup');
+Route::post('/signup', [AuthController::class, 'signup'])->middleware('guest')->name('signup.post');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 Route::middleware(['auth', EnsureUserIsActive::class])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Module 4: Metal Rates
     Route::get('/rates', [MetalRateController::class, 'index'])->name('rates.index');
