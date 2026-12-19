@@ -17,12 +17,7 @@
         @if($errors->any())
             <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg">{{ $errors->first() }}</div>
         @endif
-        @if(!$trialAvailable)
-            <div class="bg-amber-50 border border-amber-200 text-amber-900 text-sm px-4 py-3 rounded-lg">
-                A trial has already been started for this installation. Please <a class="font-semibold underline" href="{{ route('login') }}">sign in</a> or contact the administrator.
-            </div>
-        @else
-            <form action="{{ route('trial.store') }}" method="POST" class="space-y-4">
+        <form action="{{ route('trial.store') }}" method="POST" class="space-y-4">
                 @csrf
                 <div>
                     <label for="name" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Your name</label>
@@ -42,8 +37,7 @@
                     <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
                 </div>
                 <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Start 3-day trial</button>
-            </form>
-        @endif
+        </form>
         <p class="mt-5 text-center text-sm text-slate-600">Already have an account? <a class="font-semibold text-amber-700" href="{{ route('login') }}">Sign in</a></p>
     </div>
 </div>
