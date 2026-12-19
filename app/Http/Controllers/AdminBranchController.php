@@ -18,6 +18,7 @@ use App\Models\RolePermission;
 use App\Models\SalaryPayment;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -41,9 +42,9 @@ class AdminBranchController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string',
-            'email' => 'required|email|unique:users,email',
+            'email' => ['required', 'email', unique:users,email],
             'password' => 'required|min:6',
-            'branch_id' => 'required|exists:branches,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'role' => 'required|string',
             'phone' => 'nullable|string',
             'salary' => 'nullable|numeric|min:0',
@@ -104,7 +105,7 @@ class AdminBranchController extends Controller
     public function markAttendance(Request $request)
     {
         $data = $request->validate([
-            'user_id' => 'required|exists:users,id',
+            'user_id' => ['required', Rule::exists('users', 'id')->where('tenant_id', TenantContext::id())],
             'shift' => 'required|string',
             'status' => 'required|in:present,absent,half_day',
         ]);
@@ -138,7 +139,7 @@ class AdminBranchController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string',
-            'code' => 'required|string|unique:branches,code',
+            'code' => ['required', 'string', Rule::unique('branches', 'code')->where('tenant_id', TenantContext::id())],
             'phone' => 'nullable|string',
             'city' => 'nullable|string',
             'state' => 'nullable|string',
