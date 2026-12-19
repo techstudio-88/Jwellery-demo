@@ -8,7 +8,9 @@ use App\Models\PurchaseOrder;
 use App\Models\Supplier;
 use App\Models\SupplierPayment;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class PurchaseSupplierController extends Controller
@@ -49,8 +51,8 @@ class PurchaseSupplierController extends Controller
     public function storePurchaseInvoice(Request $request)
     {
         $data = $request->validate([
-            'supplier_id' => 'required|exists:suppliers,id',
-            'branch_id' => 'required|exists:branches,id',
+            'supplier_id' => ['required', Rule::exists('suppliers', 'id')->where('tenant_id', TenantContext::id())],
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'bill_date' => 'required|date',
             'metal_type' => 'required|string',
             'purity' => 'required|string',
@@ -90,7 +92,7 @@ class PurchaseSupplierController extends Controller
     public function paySupplier(Request $request)
     {
         $data = $request->validate([
-            'purchase_invoice_id' => 'required|exists:purchase_invoices,id',
+            'purchase_invoice_id' => ['required', Rule::exists('purchase_invoices', 'id')->where('tenant_id', TenantContext::id())],
             'amount' => 'required|numeric|min:1',
             'method' => 'required|string',
             'reference_no' => 'nullable|string',
