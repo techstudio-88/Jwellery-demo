@@ -11,22 +11,37 @@
     <div class="bg-gradient-to-r from-slate-900 to-slate-800 p-6 text-center border-b border-amber-500/30">
         <div class="inline-flex w-12 h-12 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-600 items-center justify-center text-slate-950 font-bold text-2xl mb-2">✦</div>
         <h1 class="text-xl font-bold text-white">Start your 3-day trial</h1>
-        <p class="text-xs text-amber-300/90 mt-1">Full access for three days. No payment details required.</p>
+        <p class="text-xs text-amber-300/90 mt-1">Your own private workspace. No payment details required.</p>
     </div>
     <div class="p-6">
         @if($errors->any())
             <div class="mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-sm px-3 py-2 rounded-lg">{{ $errors->first() }}</div>
         @endif
-        <div class="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
-            <p class="text-sm font-semibold text-amber-950">Shared demo account</p>
-            <p class="mt-1 text-xs text-amber-900">The 3-day trial slot is already assigned to this shared demo workspace. Sign in below to explore the software.</p>
-            <div class="mt-3 rounded-lg bg-white p-3 text-sm text-slate-800">
-                <p><span class="font-semibold">Email:</span> demo@jewelerp.demo</p>
-                <p class="mt-1"><span class="font-semibold">Password:</span> JewelDemo@2026</p>
+        <form action="{{ route('trial.store') }}" method="POST" class="space-y-4">
+            @csrf
+            <div>
+                <label for="business_name" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Business name <span class="normal-case font-normal text-slate-400">(optional)</span></label>
+                <input id="business_name" type="text" name="business_name" value="{{ old('business_name') }}" maxlength="120" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
             </div>
-            <p class="mt-2 text-xs text-amber-900">Please use sample data only. Other visitors share this workspace, so changes may be visible to them.</p>
-            <a href="{{ route('login') }}" class="mt-4 block w-full rounded-lg bg-amber-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-amber-700">Sign in to demo</a>
-        </div>
+            <div>
+                <label for="name" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Your name</label>
+                <input id="name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" maxlength="120" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+                <label for="email" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Email address</label>
+                <input id="email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" maxlength="190" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+                <label for="password" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Password</label>
+                <input id="password" type="password" name="password" required minlength="10" autocomplete="new-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                <p class="mt-1 text-xs text-slate-500">Use at least 10 characters.</p>
+            </div>
+            <div>
+                <label for="password_confirmation" class="block text-xs font-semibold text-slate-600 uppercase mb-1">Confirm password</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required autocomplete="new-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <button type="submit" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">Start 3-day trial</button>
+        </form>
         <p class="mt-5 text-center text-sm text-slate-600">Already have an account? <a class="font-semibold text-amber-700" href="{{ route('login') }}">Sign in</a></p>
     </div>
 </div>
