@@ -42,6 +42,7 @@ class DashboardController extends Controller
         // One grouped query supplies both metal and diamond sales summaries.
         $metalSales = InvoiceItem::query()
             ->join('invoices', 'invoices.id', '=', 'invoice_items.invoice_id')
+            ->whereColumn('invoices.tenant_id', 'invoice_items.tenant_id')
             ->where('invoices.status', '!=', 'cancelled')
             ->when($branchId, fn ($q) => $q->where('invoices.branch_id', $branchId))
             ->select('invoice_items.metal_type')
@@ -57,6 +58,7 @@ class DashboardController extends Controller
         // issuing a separate metal-rate query for each inventory item.
         $inventoryStats = InventoryItem::query()
             ->join('products', 'products.id', '=', 'inventory_items.product_id')
+            ->whereColumn('products.tenant_id', 'inventory_items.tenant_id')
             ->where('inventory_items.status', 'available')
             ->when($branchId, fn ($q) => $q->where('inventory_items.branch_id', $branchId))
             ->select('products.metal_type', 'inventory_items.purity', 'inventory_items.branch_id')
