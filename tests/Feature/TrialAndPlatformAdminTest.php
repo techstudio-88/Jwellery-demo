@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
@@ -103,9 +104,11 @@ class TrialAndPlatformAdminTest extends TestCase
             'password_confirmation' => 'strong-trial-password',
         ])->assertRedirect('/dashboard');
 
-        $legacyOwner->refresh();
-        $this->assertSame('Existing Demo Owner', $legacyOwner->name);
-        $this->assertSame('demo-owner@example.test', $legacyOwner->email);
+        $this->assertDatabaseHas('users', [
+            'id' => $legacyOwner->id,
+            'name' => 'Existing Demo Owner',
+            'email' => 'demo-owner@example.test',
+        ]);
         $this->assertDatabaseHas('users', [
             'email' => 'new-owner@example.test',
             'role' => 'owner',
