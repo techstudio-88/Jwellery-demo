@@ -9,6 +9,7 @@ use App\Models\MetalRate;
 use App\Services\AuditService;
 use App\Services\JewelleryPriceCalculator;
 use App\Services\LiveMetalRateService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
@@ -48,7 +49,7 @@ class MetalRateController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'nullable|exists:branches,id',
+            'branch_id' => ['nullable', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'metal_type' => 'required|string',
             'purity' => 'required|string',
             'rate_per_gram' => 'required|numeric|min:1',
