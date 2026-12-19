@@ -19,6 +19,8 @@ class TrialController extends Controller
 
     public function store(Request $request, TenantProvisioner $provisioner)
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'business_name' => ['nullable', 'string', 'max:120'],
