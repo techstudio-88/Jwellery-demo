@@ -30,6 +30,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function tenant()
+    {
+        return $this->belongsTo(Tenant::class);
+    }
+
     public function branch()
     {
         return $this->belongsTo(Branch::class);
@@ -47,7 +52,10 @@ class User extends Authenticatable
 
     public function trialHasExpired(): bool
     {
-        return $this->trial_ends_at !== null && $this->trial_ends_at->isPast();
+        // Trial expiry belongs to the workspace; all staff share the same subscription.
+        $end = $this->tenant_id ? $this->tenant?->trial_ends_at : $this->trial_ends_at;
+
+        return $end !== null && $end->isPast();
     }
 
     public function hasRole(string|array $roles): bool
