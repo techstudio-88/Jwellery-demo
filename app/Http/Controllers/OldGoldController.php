@@ -8,7 +8,9 @@ use App\Models\MetalRate;
 use App\Models\OldGoldPurchase;
 use App\Services\AuditService;
 use App\Services\JewelleryPriceCalculator;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -27,8 +29,8 @@ class OldGoldController extends Controller
     public function store(Request $request, JewelleryPriceCalculator $calculator)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
-            'customer_id' => 'nullable|exists:customers,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'customer_id' => ['nullable', Rule::exists('customers', 'id')->where('tenant_id', TenantContext::id())],
             'item_description' => 'required|string',
             'gross_weight' => 'required|numeric|min:0.01',
             'stone_weight' => 'nullable|numeric|min:0',
