@@ -196,6 +196,7 @@ class AdminBranchController extends Controller
             ->groupBy('purity')->get();
 
         $metalStock = InventoryItem::join('products', 'inventory_items.product_id', '=', 'products.id')
+            ->whereColumn('products.tenant_id', 'inventory_items.tenant_id')
             ->where('inventory_items.status', 'available')
             ->select('products.metal_type', 'inventory_items.purity', DB::raw('COUNT(*) as pieces'), DB::raw('SUM(inventory_items.net_weight) as net_weight'))
             ->groupBy('products.metal_type', 'inventory_items.purity')
