@@ -7,6 +7,7 @@ use App\Models\CustomerFeedback;
 use App\Models\LoyaltyTransaction;
 use App\Models\MarketingCampaign;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 
 class CustomerCrmController extends Controller
@@ -84,7 +85,7 @@ class CustomerCrmController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string',
-            'phone' => 'required|string|unique:customers,phone',
+            'phone' => ['required', 'string', Rule::unique('customers', 'phone')->where('tenant_id', TenantContext::id())],
             'email' => 'nullable|email',
             'address' => 'nullable|string',
             'dob' => 'nullable|date',
@@ -176,7 +177,7 @@ class CustomerCrmController extends Controller
     public function sendDirectGreeting(Request $request)
     {
         $data = $request->validate([
-            'customer_id' => 'required|exists:customers,id',
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', TenantContext::id())],
             'occasion' => 'required|string',
             'channel' => 'required|in:whatsapp,sms,email',
             'message' => 'required|string',
