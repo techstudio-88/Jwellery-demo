@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Setting;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +18,7 @@ class PlatformAdminController extends Controller
             return view('admin.login');
         }
 
-        $users = User::query()->orderBy('created_at')->get();
+        $users = User::query()->with('tenant')->orderBy('created_at')->get();
 
         return view('admin.platform', [
             'users' => $users,
@@ -26,7 +27,7 @@ class PlatformAdminController extends Controller
                 'tagline' => 'Jewellery Suite',
             ]),
             'activeUsers' => $users->where('is_active', true)->count(),
-            'expiringTrials' => $users->filter(fn (User $user) => $user->trial_ends_at && $user->trial_ends_at->isFuture())->count(),
+            'expiringTrials' => Tenant::query()->whereNotNull('trial_ends_at')->where('trial_ends_at', '>', now())->count(),
         ]);
     }
 
@@ -105,6 +106,15 @@ class PlatformAdminController extends Controller
             $updates['trial_ends_at'] = $data['trial_ends_at'];
         }
         $user->update($updates);
+
+        if ($user->tenant_id && ($request->boolean('clear_trial_expiry') || $request->filled('trial_ends_at'))) {
+            $trialEndsAt = $request->boolean('clear_trial_expiry') ? null : $data['trial_ends_at'];
+            Tenant::whereKey($user->tenant_id)->update([
+                'trial_ends_at' => $trialEndsAt,
+                'status' => $trialEndsAt === null ? 'active' : (\Illuminate\Support\Carbon::parse($trialEndsAt)->isFuture() ? 'trial' : 'expired'),
+            ]);
+            $user->forceFill(['trial_ends_at' => $trialEndsAt])->save();
+        }
 
         return back()->with('status', 'Account access updated for ' . $user->email . '.');
     }
