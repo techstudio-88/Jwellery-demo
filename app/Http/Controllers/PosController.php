@@ -17,7 +17,9 @@ use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\AuditService;
 use App\Services\JewelleryPriceCalculator;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -106,7 +108,7 @@ class PosController extends Controller
     public function store(Request $request, JewelleryPriceCalculator $calculator)
     {
         $request->validate([
-            'branch_id' => 'required|exists:branches,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'items' => 'required|array|min:1',
             'payment_method' => 'required|string',
             'paid_amount' => 'required|numeric|min:0',
@@ -279,7 +281,7 @@ class PosController extends Controller
     public function storeReturn(Request $request)
     {
         $data = $request->validate([
-            'invoice_id' => 'required|exists:invoices,id',
+            'invoice_id' => ['required', Rule::exists('invoices', 'id')->where('tenant_id', TenantContext::id())],
             'return_type' => 'required|in:return,exchange,refund',
             'return_weight' => 'required|numeric|min:0',
             'tested_purity' => 'nullable|string',
