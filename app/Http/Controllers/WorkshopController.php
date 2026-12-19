@@ -10,7 +10,9 @@ use App\Models\MetalRate;
 use App\Models\RepairJob;
 use App\Models\User;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class WorkshopController extends Controller
@@ -34,8 +36,8 @@ class WorkshopController extends Controller
     public function storeManufacturing(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
-            'artisan_id' => 'nullable|exists:users,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'artisan_id' => ['nullable', Rule::exists('users', 'id')->where('tenant_id', TenantContext::id())],
             'design_name' => 'required|string',
             'metal_type' => 'required|string',
             'purity' => 'required|string',
@@ -79,8 +81,8 @@ class WorkshopController extends Controller
     public function storeCustomOrder(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
-            'customer_id' => 'required|exists:customers,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', TenantContext::id())],
             'title' => 'required|string',
             'metal_type' => 'required|string',
             'purity' => 'required|string',
@@ -109,11 +111,11 @@ class WorkshopController extends Controller
     public function storeRepair(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
-            'customer_id' => 'required|exists:customers,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', TenantContext::id())],
             'item_description' => 'required|string',
             'receiving_weight' => 'required|numeric|min:0.01',
-            'artisan_id' => 'nullable|exists:users,id',
+            'artisan_id' => ['nullable', Rule::exists('users', 'id')->where('tenant_id', TenantContext::id())],
             'repair_charges' => 'required|numeric|min:0',
             'expected_delivery' => 'nullable|date',
             'notes' => 'nullable|string',
