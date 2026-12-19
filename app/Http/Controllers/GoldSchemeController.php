@@ -9,6 +9,7 @@ use App\Models\SchemeInstallment;
 use App\Services\AuditService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 
 class GoldSchemeController extends Controller
