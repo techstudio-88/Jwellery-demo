@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\GoldScheme;
 use App\Models\SchemeInstallment;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -24,8 +25,8 @@ class GoldSchemeController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
-            'customer_id' => 'required|exists:customers,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'customer_id' => ['required', Rule::exists('customers', 'id')->where('tenant_id', TenantContext::id())],
             'scheme_name' => 'required|string',
             'monthly_amount' => 'required|numeric|min:500',
             'duration_months' => 'required|integer|min:3|max:36',
