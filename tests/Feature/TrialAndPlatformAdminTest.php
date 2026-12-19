@@ -35,6 +35,35 @@ class TrialAndPlatformAdminTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_legacy_owner_without_trial_can_complete_signup_and_activate_trial(): void
+    {
+        $legacyOwner = User::factory()->create([
+            'role' => 'owner',
+            'name' => 'Old Test Owner',
+            'email' => 'old-owner@example.test',
+            'trial_ends_at' => null,
+        ]);
+
+        $this->get('/trial')
+            ->assertOk()
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false);
+
+        $this->post('/trial', [
+            'name' => 'New Trial Owner',
+            'email' => 'new-owner@example.test',
+            'password' => 'strong-trial-password',
+            'password_confirmation' => 'strong-trial-password',
+        ])->assertRedirect('/dashboard');
+
+        $legacyOwner->refresh();
+        $this->assertSame('New Trial Owner', $legacyOwner->name);
+        $this->assertSame('new-owner@example.test', $legacyOwner->email);
+        $this->assertNotNull($legacyOwner->trial_ends_at);
+        $this->assertEqualsWithDelta(now()->addDays(3)->timestamp, $legacyOwner->trial_ends_at->timestamp, 2);
+        $this->assertAuthenticatedAs($legacyOwner);
+    }
+
     public function test_seeded_staff_accounts_do_not_block_first_owner_trial_but_existing_owner_does(): void
     {
         User::factory()->create(['role' => 'admin']);
