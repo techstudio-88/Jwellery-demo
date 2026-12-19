@@ -49,18 +49,12 @@ class SettingsController extends Controller
             'currency_symbol' => 'nullable|string|max:10',
         ]);
 
-        $timestamp = now();
-        $rows = [];
         foreach ($data as $key => $value) {
-            $rows[] = [
-                'key' => $key,
-                'value' => (string) ($value ?? ''),
-                'group' => 'general',
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ];
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => (string) ($value ?? ''), 'group' => 'general']
+            );
         }
-        Setting::upsert($rows, ['key'], ['value', 'group', 'updated_at']);
 
         AuditService::log('Settings', 'update', "Updated showroom settings, Business Name: {$data['business_name']}");
 
