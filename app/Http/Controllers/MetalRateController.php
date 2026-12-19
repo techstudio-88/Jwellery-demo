@@ -11,6 +11,7 @@ use App\Services\JewelleryPriceCalculator;
 use App\Services\LiveMetalRateService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 
