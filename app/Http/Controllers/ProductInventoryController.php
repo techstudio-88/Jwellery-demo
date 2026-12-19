@@ -29,7 +29,7 @@ class ProductInventoryController extends Controller
     {
         $products = Product::with(['category', 'supplier'])
             ->withCount(['inventoryItems as available_count' => fn ($q) => $q->where('status', 'available')])
-            ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%"))
+            ->when($request->search, fn ($q, $s) => $q->where(fn ($searchQuery) => $searchQuery->where('name', 'like', "%{$s}%")->orWhere('sku', 'like', "%{$s}%")))
             ->latest()
             ->paginate(20);
 
