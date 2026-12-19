@@ -49,14 +49,15 @@
                             <div class="min-w-0">
                                 <p class="font-semibold truncate">{{ $user->name }} <span class="font-normal text-slate-500">· {{ $user->email }}</span></p>
                                 <p class="text-xs text-slate-500 mt-1">{{ ucfirst($user->role ?? 'user') }} · Joined {{ $user->created_at?->format('M j, Y') ?? '—' }}</p>
-                                @if($user->trial_ends_at)
-                                    <p class="text-xs mt-1 {{ $user->trialHasExpired() ? 'text-rose-700' : 'text-amber-700' }}">Trial {{ $user->trialHasExpired() ? 'ended' : 'ends' }} {{ $user->trial_ends_at->format('M j, Y g:i A') }}</p>
+                                @php($trialEndsAt = $user->tenant?->trial_ends_at ?? $user->trial_ends_at)
+                                @if($trialEndsAt)
+                                    <p class="text-xs mt-1 {{ $user->trialHasExpired() ? 'text-rose-700' : 'text-amber-700' }}">Workspace trial {{ $user->trialHasExpired() ? 'ended' : 'ends' }} {{ $trialEndsAt->format('M j, Y g:i A') }}</p>
                                 @else
                                     <p class="text-xs text-slate-500 mt-1">No trial expiry set</p>
                                 @endif
                             </div>
                             <div class="text-xs font-semibold text-slate-600">Trial expiry
-                                <input type="datetime-local" name="trial_ends_at" value="{{ $user->trial_ends_at?->format('Y-m-d\\TH:i') }}" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-normal">
+                                <input type="datetime-local" name="trial_ends_at" value="{{ $trialEndsAt?->format('Y-m-d\\TH:i') }}" class="mt-1 w-full border border-slate-300 rounded-lg px-2 py-2 text-xs font-normal">
                                 <label class="mt-2 flex items-center gap-2 font-normal"><input type="checkbox" name="clear_trial_expiry" value="1" class="rounded border-slate-300"> Grant ongoing access</label>
                             </div>
                             <label class="text-xs font-semibold text-slate-600">Account status
