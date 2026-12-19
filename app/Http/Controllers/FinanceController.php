@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\PurchaseInvoice;
 use App\Models\Voucher;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -43,10 +44,10 @@ class FinanceController extends Controller
     public function storeVoucher(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'type' => 'required|in:payment,receipt,journal,contra',
-            'account_id' => 'required|exists:financial_accounts,id',
-            'contra_account_id' => 'nullable|exists:financial_accounts,id',
+            'account_id' => ['required', Rule::exists('financial_accounts', 'id')->where('tenant_id', TenantContext::id())],
+            'contra_account_id' => ['nullable', Rule::exists('financial_accounts', 'id')->where('tenant_id', TenantContext::id())],
             'amount' => 'required|numeric|min:1',
             'voucher_date' => 'required|date',
             'narration' => 'required|string',
@@ -70,7 +71,7 @@ class FinanceController extends Controller
     public function storeExpense(Request $request)
     {
         $data = $request->validate([
-            'branch_id' => 'required|exists:branches,id',
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'category' => 'required|string',
             'amount' => 'required|numeric|min:1',
             'expense_date' => 'required|date',
