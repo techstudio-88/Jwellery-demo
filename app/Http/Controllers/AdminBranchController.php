@@ -43,7 +43,7 @@ class AdminBranchController extends Controller
     {
         $data = $request->validate([
             'name' => 'required|string',
-            'email' => ['required', 'email', unique:users,email],
+            'email' => ['required', 'email', Rule::unique('users', 'email')],
             'password' => 'required|min:6',
             'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
             'role' => 'required|string',
