@@ -18,7 +18,7 @@ class CustomerCrmController extends Controller
         $customers = Customer::withCount('invoices')
             ->withSum('invoices', 'grand_total')
             ->when($request->tier, fn ($q, $t) => $q->where('group_tier', $t))
-            ->when($request->search, fn ($q, $s) => $q->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%"))
+            ->when($request->search, fn ($q, $s) => $q->where(fn ($searchQuery) => $searchQuery->where('name', 'like', "%{$s}%")->orWhere('phone', 'like', "%{$s}%")))
             ->latest()
             ->paginate(20);
 
