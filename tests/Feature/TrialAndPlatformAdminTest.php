@@ -1,12 +1,12 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\\Feature;
 
-use App\Models\Setting;
-use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
-use Tests\TestCase;
+use App\\Models\\Setting;
+use App\\Models\\User;
+use Illuminate\\Foundation\\Testing\\RefreshDatabase;
+use Illuminate\\Support\\Facades\\Hash;
+use Tests\\TestCase;
 
 class TrialAndPlatformAdminTest extends TestCase
 {
@@ -35,9 +35,24 @@ class TrialAndPlatformAdminTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_trial_and_public_signup_are_closed_after_first_account(): void
+    public function test_seeded_staff_accounts_do_not_block_first_owner_trial_but_existing_owner_does(): void
     {
-        User::factory()->create();
+        User::factory()->create(['role' => 'admin']);
+
+        $this->get('/trial')
+            ->assertOk()
+            ->assertSee('name="name"', false)
+            ->assertSee('name="email"', false)
+            ->assertSee('name="password"', false);
+
+        $this->post('/trial', [
+            'name' => 'First Owner',
+            'email' => 'first-owner@example.test',
+            'password' => 'strong-trial-password',
+            'password_confirmation' => 'strong-trial-password',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertDatabaseHas('users', ['email' => 'first-owner@example.test', 'role' => 'owner']);
 
         $this->get('/trial')->assertOk()->assertSee('A trial has already been started');
         $this->post('/trial', [
@@ -47,9 +62,9 @@ class TrialAndPlatformAdminTest extends TestCase
             'password_confirmation' => 'strong-trial-password',
         ])->assertRedirect('/login');
 
+        $this->assertDatabaseMissing('users', ['email' => 'another@example.test']);
         $this->get('/signup')->assertNotFound();
         $this->post('/signup')->assertNotFound();
-        $this->assertDatabaseMissing('users', ['email' => 'another@example.test']);
     }
 
     public function test_platform_admin_requires_a_configured_hashed_password_and_can_customize_app(): void
