@@ -17,7 +17,9 @@ use App\Models\StockTransfer;
 use App\Models\StockTransferItem;
 use App\Models\Supplier;
 use App\Services\AuditService;
+use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 
@@ -40,9 +42,9 @@ class ProductInventoryController extends Controller
     public function storeProduct(Request $request)
     {
         $data = $request->validate([
-            'sku' => 'required|string|unique:products,sku',
+            'sku' => ['required', 'string', Rule::unique('products', 'sku')->where('tenant_id', TenantContext::id())],
             'name' => 'required|string',
-            'category_id' => 'required|exists:categories,id',
+            'category_id' => ['required', Rule::exists('categories', 'id')->where('tenant_id', TenantContext::id())],
             'product_type' => 'required|string',
             'metal_type' => 'required|string',
             'purity' => 'required|string',
@@ -50,7 +52,7 @@ class ProductInventoryController extends Controller
             'making_charge_value' => 'required|numeric|min:0',
             'wastage_pct' => 'nullable|numeric|min:0',
             'gst_rate' => 'nullable|numeric|min:0',
-            'supplier_id' => 'nullable|exists:suppliers,id',
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('tenant_id', TenantContext::id())],
             'description' => 'nullable|string',
         ]);
 
@@ -106,15 +108,15 @@ class ProductInventoryController extends Controller
     public function storeItem(Request $request)
     {
         $data = $request->validate([
-            'product_id' => 'required|exists:products,id',
-            'branch_id' => 'required|exists:branches,id',
-            'counter_id' => 'nullable|exists:counters,id',
-            'supplier_id' => 'nullable|exists:suppliers,id',
+            'product_id' => ['required', Rule::exists('products', 'id')->where('tenant_id', TenantContext::id())],
+            'branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'counter_id' => ['nullable', Rule::exists('counters', 'id')->where('tenant_id', TenantContext::id())],
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('tenant_id', TenantContext::id())],
             'gross_weight' => 'required|numeric|min:0.001',
             'stone_weight' => 'nullable|numeric|min:0',
             'diamond_weight' => 'nullable|numeric|min:0',
             'purity' => 'required|string',
-            'huid' => 'nullable|string|unique:inventory_items,huid',
+            'huid' => ['nullable', 'string', Rule::unique('inventory_items', 'huid')->where('tenant_id', TenantContext::id())],
             'hallmark_center' => 'nullable|string',
             'hallmark_charge' => 'nullable|numeric|min:0',
             'purchase_cost' => 'nullable|numeric|min:0',
@@ -183,9 +185,9 @@ class ProductInventoryController extends Controller
     public function transferStock(Request $request)
     {
         $data = $request->validate([
-            'inventory_item_id' => 'required|exists:inventory_items,id',
-            'to_branch_id' => 'required|exists:branches,id',
-            'to_counter_id' => 'nullable|exists:counters,id',
+            'inventory_item_id' => ['required', Rule::exists('inventory_items', 'id')->where('tenant_id', TenantContext::id())],
+            'to_branch_id' => ['required', Rule::exists('branches', 'id')->where('tenant_id', TenantContext::id())],
+            'to_counter_id' => ['nullable', Rule::exists('counters', 'id')->where('tenant_id', TenantContext::id())],
             'notes' => 'nullable|string',
         ]);
 
@@ -221,7 +223,7 @@ class ProductInventoryController extends Controller
     public function adjustStock(Request $request)
     {
         $data = $request->validate([
-            'inventory_item_id' => 'required|exists:inventory_items,id',
+            'inventory_item_id' => ['required', Rule::exists('inventory_items', 'id')->where('tenant_id', TenantContext::id())],
             'type' => 'required|in:damaged,lost,found,weight_correction,verification',
             'new_weight' => 'nullable|numeric|min:0',
             'reason' => 'required|string',
@@ -303,7 +305,7 @@ class ProductInventoryController extends Controller
             'carat_weight' => 'required|numeric|min:0.001',
             'certificate_no' => 'nullable|string',
             'certification_lab' => 'nullable|string',
-            'supplier_id' => 'nullable|exists:suppliers,id',
+            'supplier_id' => ['nullable', Rule::exists('suppliers', 'id')->where('tenant_id', TenantContext::id())],
             'cost_price' => 'required|numeric|min:0',
             'selling_price' => 'required|numeric|min:0',
         ]);
@@ -317,7 +319,7 @@ class ProductInventoryController extends Controller
     public function storeHallmark(Request $request)
     {
         $data = $request->validate([
-            'inventory_item_id' => 'required|exists:inventory_items,id',
+            'inventory_item_id' => ['required', Rule::exists('inventory_items', 'id')->where('tenant_id', TenantContext::id())],
             'center_name' => 'required|string',
             'dispatch_date' => 'required|date',
             'huid' => 'nullable|string',
