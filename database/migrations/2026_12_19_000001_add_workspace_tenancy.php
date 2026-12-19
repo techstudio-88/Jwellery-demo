@@ -65,7 +65,7 @@ return new class extends Migration
             }
 
             Schema::table($tableName, function (Blueprint $table) {
-                $table->foreignId('tenant_id')->nullable()->constrained('tenants')->nullOnDelete();
+                $table->foreignId('tenant_id')->nullable()->constrained('tenants')->cascadeOnDelete();
             });
         }
 
