@@ -1,19 +1,21 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\\Http\\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
+use App\\Models\\User;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\Auth;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Support\\Facades\\RateLimiter;
+use Illuminate\\Support\\Str;
 
 class TrialController extends Controller
 {
     public function create()
     {
-        return view('auth.trial', ['trialAvailable' => !User::query()->exists()]);
+        return view('auth.trial', [
+            'trialAvailable' => !User::query()->where('role', 'owner')->exists(),
+        ]);
     }
 
     public function store(Request $request)
@@ -31,7 +33,7 @@ class TrialController extends Controller
         }
         RateLimiter::hit($throttleKey, 3600);
 
-        // Lock first-account creation so only one trial can be claimed on an empty install.
+        // Allow seeded staff/demo accounts, but only one owner trial per installation.
         $driver = DB::connection()->getDriverName();
         $lockName = 'jewelerp_first_owner_bootstrap';
         if ($driver === 'pgsql') {
@@ -49,7 +51,7 @@ class TrialController extends Controller
 
         try {
             $user = DB::transaction(function () use ($data) {
-                if (User::query()->exists()) {
+                if (User::query()->where('role', 'owner')->exists()) {
                     return null;
                 }
 
