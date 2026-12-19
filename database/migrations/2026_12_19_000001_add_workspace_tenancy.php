@@ -20,31 +20,31 @@ return new class extends Migration
     ];
 
     private const TENANT_UNIQUES = [
-        'attendances' => ['user_id', 'date'],
-        'branches' => ['code'],
-        'categories' => ['code'],
-        'consumables' => ['sku'],
-        'counters' => ['branch_id', 'code'],
-        'custom_orders' => ['order_no'],
-        'customers' => ['customer_code'],
-        'diamond_stones' => ['stone_code'],
-        'financial_accounts' => ['code'],
-        'gold_schemes' => ['scheme_no'],
-        'inventory_items' => ['barcode', 'huid', 'item_code'],
-        'invoices' => ['invoice_no'],
-        'manufacturing_orders' => ['job_no'],
-        'old_gold_purchases' => ['receipt_no'],
-        'products' => ['sku'],
-        'purchase_invoices' => ['bill_no'],
-        'purchase_orders' => ['po_no'],
-        'repair_jobs' => ['job_no'],
-        'role_permissions' => ['role'],
-        'sales_returns' => ['return_no'],
-        'settings' => ['key'],
-        'stock_adjustments' => ['adjustment_no'],
-        'stock_transfers' => ['transfer_no'],
-        'suppliers' => ['code'],
-        'vouchers' => ['voucher_no'],
+        'attendances' => [['user_id', 'date']],
+        'branches' => [['code']],
+        'categories' => [['code']],
+        'consumables' => [['sku']],
+        'counters' => [['branch_id', 'code']],
+        'custom_orders' => [['order_no']],
+        'customers' => [['customer_code'], ['phone']],
+        'diamond_stones' => [['stone_code']],
+        'financial_accounts' => [['code']],
+        'gold_schemes' => [['scheme_no']],
+        'inventory_items' => [['barcode'], ['huid'], ['item_code']],
+        'invoices' => [['invoice_no']],
+        'manufacturing_orders' => [['job_no']],
+        'old_gold_purchases' => [['receipt_no']],
+        'products' => [['sku']],
+        'purchase_invoices' => [['bill_no']],
+        'purchase_orders' => [['po_no']],
+        'repair_jobs' => [['job_no']],
+        'role_permissions' => [['role']],
+        'sales_returns' => [['return_no']],
+        'settings' => [['key']],
+        'stock_adjustments' => [['adjustment_no']],
+        'stock_transfers' => [['transfer_no']],
+        'suppliers' => [['code']],
+        'vouchers' => [['voucher_no']],
     ];
 
     public function up(): void
@@ -69,16 +69,18 @@ return new class extends Migration
             });
         }
 
-        foreach (self::TENANT_UNIQUES as $tableName => $columns) {
+        foreach (self::TENANT_UNIQUES as $tableName => $uniqueSets) {
             if (! Schema::hasTable($tableName) || ! Schema::hasColumn($tableName, 'tenant_id')) {
                 continue;
             }
 
-            $indexName = $tableName . '_' . implode('_', $columns) . '_unique';
-            Schema::table($tableName, function (Blueprint $table) use ($columns, $indexName) {
-                $table->dropUnique($indexName);
-                $table->unique(array_merge(['tenant_id'], $columns), $indexName);
-            });
+            foreach ($uniqueSets as $columns) {
+                $indexName = $tableName . '_' . implode('_', $columns) . '_unique';
+                Schema::table($tableName, function (Blueprint $table) use ($columns, $indexName) {
+                    $table->dropUnique($indexName);
+                    $table->unique(array_merge(['tenant_id'], $columns), $indexName);
+                });
+            }
         }
 
         // Users sign in globally by email; employee codes are only unique within a workspace.
