@@ -75,18 +75,12 @@ class PlatformAdminController extends Controller
             'tagline' => ['nullable', 'string', 'max:200'],
         ]);
 
-        $timestamp = now();
-        $rows = [];
         foreach ($data as $key => $value) {
-            $rows[] = [
-                'key' => $key,
-                'value' => $value ?? '',
-                'group' => 'general',
-                'created_at' => $timestamp,
-                'updated_at' => $timestamp,
-            ];
+            Setting::updateOrCreate(
+                ['key' => $key],
+                ['value' => $value ?? '', 'group' => 'general']
+            );
         }
-        Setting::upsert($rows, ['key'], ['value', 'group', 'updated_at']);
 
         return back()->with('status', 'App identity and currency preferences saved.');
     }
