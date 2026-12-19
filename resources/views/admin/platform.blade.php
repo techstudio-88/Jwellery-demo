@@ -49,7 +49,7 @@
                             <div class="min-w-0">
                                 <p class="font-semibold truncate">{{ $user->name }} <span class="font-normal text-slate-500">· {{ $user->email }}</span></p>
                                 <p class="text-xs text-slate-500 mt-1">{{ ucfirst($user->role ?? 'user') }} · Joined {{ $user->created_at?->format('M j, Y') ?? '—' }}</p>
-                                @php($trialEndsAt = $user->tenant?->trial_ends_at ?? $user->trial_ends_at)
+                                @php($trialEndsAt = $user->tenant_id ? $user->tenant?->trial_ends_at : $user->trial_ends_at)
                                 @if($trialEndsAt)
                                     <p class="text-xs mt-1 {{ $user->trialHasExpired() ? 'text-rose-700' : 'text-amber-700' }}">Workspace trial {{ $user->trialHasExpired() ? 'ended' : 'ends' }} {{ $trialEndsAt->format('M j, Y g:i A') }}</p>
                                 @else
