@@ -9,6 +9,7 @@ use App\Models\MarketingCampaign;
 use App\Services\AuditService;
 use App\Support\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CustomerCrmController extends Controller
 {
