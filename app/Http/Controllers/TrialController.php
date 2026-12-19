@@ -1,21 +1,20 @@
 <?php
 
-namespace App\\Http\\Controllers;
+namespace App\Http\Controllers;
 
-use App\\Models\\User;
-use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Auth;
-use Illuminate\\Support\\Facades\\DB;
-use Illuminate\\Support\\Facades\\RateLimiter;
-use Illuminate\\Support\\Str;
-use Illuminate\\Validation\\Rule;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class TrialController extends Controller
 {
     public function create()
     {
-        // Always render signup. Trial eligibility is enforced atomically in store(),
-        // so a database read on the landing GET cannot prevent the signup form opening.
+        // Always render signup. Trial eligibility is enforced in store().
         return view('auth.trial');
     }
 
@@ -55,8 +54,7 @@ class TrialController extends Controller
             $user = DB::transaction(function () use ($data) {
                 $owner = User::query()->where('role', 'owner')->lockForUpdate()->first();
 
-                // Reuse the existing installation owner only when no trial was ever activated.
-                // This preserves all records linked to that user instead of deleting the account.
+                // Reuse the existing installation owner only if no trial has been activated.
                 if ($owner) {
                     if ($owner->trial_ends_at !== null) {
                         return null;
