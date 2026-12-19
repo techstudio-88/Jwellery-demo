@@ -14,14 +14,9 @@ class TrialController extends Controller
 {
     public function create()
     {
-        // A legacy owner without a trial expiry is an unclaimed installation account.
-        // Let its owner complete signup and activate the initial three-day trial.
-        return view('auth.trial', [
-            'trialAvailable' => !User::query()
-                ->where('role', 'owner')
-                ->whereNotNull('trial_ends_at')
-                ->exists(),
-        ]);
+        // Always render signup. Trial eligibility is enforced atomically in store(),
+        // so a database read on the landing GET cannot prevent the signup form opening.
+        return view('auth.trial');
     }
 
     public function store(Request $request)
